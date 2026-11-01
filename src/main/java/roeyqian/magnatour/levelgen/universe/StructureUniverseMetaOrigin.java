@@ -39,13 +39,13 @@ public final class StructureUniverseMetaOrigin extends Structure {
   public Optional<GenerationStub> findGenerationPoint(
       @NonNull GenerationContext context
   ) {
-    // The structure always occupies [-32, 31] on all axes, regardless of seed or terrain.
+    // Reproduce the DevTest-26.3 origin platform at its saved coordinates, regardless of seed.
     if (context.chunkPos().x() != 0 || context.chunkPos().z() != 0) {
       return Optional.empty();
     }
 
     return Optional.of(new GenerationStub(
-        BlockPos.ZERO,
+        new BlockPos(0, 30, 0),
         builder -> builder.addPiece(new StructureUniverseMetaOriginPiece(
             MagnaStructures.UNIVERSE_META_ORIGIN_PIECE
         ))
