@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:elytra",
+    "minecraft:heavy_core",
+    "minecraft:conduit"
+  ],
+  "result": {
+    "count": 1,
+    "id": "magnatour:reinforced_heart"
+  }
+}

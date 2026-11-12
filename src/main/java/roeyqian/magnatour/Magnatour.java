@@ -107,6 +107,7 @@ public class Magnatour implements ModInitializer {
               entries.accept(MagnaItems.SUPREME_CORE);
               entries.accept(MagnaItems.HARVEST_CORE);
               entries.accept(MagnaItems.ORE_CORE);
+              entries.accept(MagnaItems.REINFORCED_HEART);
               entries.accept(MagnaItems.SEED_OF_ALL_THINGS);
               entries.accept(MagnaItems.FRUIT_OF_ALL_THINGS);
               entries.accept(MagnaItems.GREAT_BANQUET);

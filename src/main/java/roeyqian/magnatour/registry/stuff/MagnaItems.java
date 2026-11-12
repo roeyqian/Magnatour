@@ -129,6 +129,10 @@ public final class MagnaItems {
   );
 
   // Material
+  public static final Item REINFORCED_HEART = StuffHelper.registerConsumableItem(
+      "reinforced_heart", 64, Item::new,
+      new Item.Properties().rarity(Rarity.RARE)
+  );
   public static final Item HARVEST_CORE = StuffHelper.registerConsumableItem(
       "harvest_core", 64, Item::new,
       new Item.Properties().rarity(Rarity.RARE)
