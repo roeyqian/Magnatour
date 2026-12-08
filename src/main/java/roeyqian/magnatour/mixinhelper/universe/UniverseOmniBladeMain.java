@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -98,6 +99,12 @@ public final class UniverseOmniBladeMain {
 
     // Mode 0 uses normal block loot, including Omniscience's Fortune bonuses.
     if (tool.getOrDefault(MagnaComponents.UNIVERSE_OMNI_BLADE_MODE, 0) == 0) {
+      return;
+    }
+
+    // Container loot may carry its inventory in components instead of spilling
+    // it on removal. Let the original loot table preserve that inventory.
+    if (builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof Container) {
       return;
     }
 

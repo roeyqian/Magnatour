@@ -236,6 +236,9 @@ public class SupremeReserverMenu extends AbstractContainerMenu {
       if (!outputStack.isEmpty()) outputs.add(outputStack.copy());
     }
 
+    // An empty preview must never consume the input, even if a recipe was selected.
+    if (outputs.isEmpty()) return false;
+
     inputStack.shrink(result.getCount());
     if (inputStack.isEmpty()) inputInventory.setItem(0, ItemStack.EMPTY);
     else inputInventory.setItem(0, inputStack);
@@ -319,6 +322,11 @@ public class SupremeReserverMenu extends AbstractContainerMenu {
   private ItemStack getRecipeResult(
       CraftingRecipe recipe
   ) {
+    // Only these recipe types have a matching material/preview implementation.
+    if (!(recipe instanceof ShapedRecipe) && !(recipe instanceof ShapelessRecipe)) {
+      return ItemStack.EMPTY;
+    }
+
     try {
       CraftingInput emptyInput = CraftingInput.of(1, 1, List.of(ItemStack.EMPTY));
       return recipe.assemble(emptyInput);

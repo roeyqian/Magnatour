@@ -49,7 +49,9 @@ public final class CraftingSlotMain {
 
     CraftingRecipe recipe = recipeHolder.value();
     int baseResultCount = getBaseResultCount(recipe);
-    int removedItemCount = removeCount > 0 ? removeCount : Math.max(stack.getCount(), baseResultCount);
+    // ResultContainer removes its entire stack even for a one-item Q/right click.
+    // Shift crafting also records the full batch, including the dropped remainder.
+    int removedItemCount = Math.max(removeCount, stack.getCount());
     int craftsToConsume = CommonCraftingHelper.getConsumedCraftCount(
         removedItemCount,
         baseResultCount

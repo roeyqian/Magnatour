@@ -71,7 +71,8 @@ public interface MagnaCraftMenu {
       originalStack.getItem().onCraftedBy(originalStack, player);
       if (noInsertItem(originalStack, getInventoryStart(), getHotbarEnd(), true)) return ItemStack.EMPTY;
 
-      currentSlot.onQuickCraft(originalStack, movedStack);
+      // The remainder is dropped below, so the entire result batch is delivered.
+      currentSlot.onQuickCraft(ItemStack.EMPTY, movedStack);
     } else if (slot >= getInventoryStart() && slot < getHotbarEnd()) {
       if (noInsertItem(originalStack, getInputStart(), getInputEnd(), false)) {
         boolean isInMainInventory = slot < getHotbarStart();
