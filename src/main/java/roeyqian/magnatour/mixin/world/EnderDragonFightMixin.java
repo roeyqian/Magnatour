@@ -11,8 +11,6 @@ package roeyqian.magnatour.mixin.world;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.dimension.end.EnderDragonFight;
 
 // SpongePowered Mixin
@@ -24,9 +22,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 // Magnatour
+import roeyqian.magnatour.mixinhelper.base.DragonRewardAccess;
 import roeyqian.magnatour.mixinhelper.supreme.SupremeDragonRewardMain;
 import roeyqian.magnatour.mixinhelper.universe.UniverseDragonRewardMain;
-import roeyqian.magnatour.registry.stuff.MagnaItems;
 
 @Mixin(value = EnderDragonFight.class, priority = 3600000)
 public abstract class EnderDragonFightMixin {
@@ -54,21 +52,8 @@ public abstract class EnderDragonFightMixin {
       CallbackInfo ci
   ) {
     this.magnatour$pendingUniverseReward = null;
-    boolean cachedUniverseReward = UniverseDragonRewardMain.takeCachedReward(dragon);
-    boolean cachedSupremeReward = SupremeDragonRewardMain.takeCachedReward(dragon);
     if (this.hasPreviouslyKilledDragon && dragon.getUUID().equals(this.dragonUUID)) {
-      if (cachedUniverseReward || cachedSupremeReward) {
-        this.magnatour$pendingUniverseReward = cachedUniverseReward;
-      } else {
-        Player player = dragon.getLastHurtByPlayer();
-        this.magnatour$pendingUniverseReward = player != null
-            && player.getInventory().contains(new ItemStack(MagnaItems.UNIVERSE_GEMRED))
-            && player.getInventory().contains(new ItemStack(MagnaItems.UNIVERSE_GEMBLUE))
-            && player.getInventory().contains(new ItemStack(MagnaItems.UNIVERSE_GEMYELLOW))
-            && player.getInventory().contains(new ItemStack(MagnaItems.UNIVERSE_GEMGREEN))
-            && player.getInventory().contains(new ItemStack(MagnaItems.UNIVERSE_GEMBLACK))
-            && player.getInventory().contains(new ItemStack(MagnaItems.UNIVERSE_GEMWHITE));
-      }
+      this.magnatour$pendingUniverseReward = ((DragonRewardAccess) dragon).magnatour$hasUniverseReward();
     }
   }
 

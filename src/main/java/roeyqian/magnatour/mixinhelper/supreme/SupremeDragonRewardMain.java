@@ -7,16 +7,10 @@
  */
 package roeyqian.magnatour.mixinhelper.supreme;
 
-// Java Standard
-import java.util.Collections;
-import java.util.Set;
-import java.util.WeakHashMap;
-
 // Minecraft
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 // Magnatour
@@ -24,16 +18,7 @@ import roeyqian.magnatour.registry.stuff.MagnaBlocks;
 
 public final class SupremeDragonRewardMain {
 
-  private static final Set<EnderDragon> CACHED_REWARDS =
-      Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
-
   private SupremeDragonRewardMain() {}
-
-  public static void cacheReward(
-      EnderDragon dragon
-  ) {
-    CACHED_REWARDS.add(dragon);
-  }
 
   public static void spawnReward(
       ServerLevel world,
@@ -42,12 +27,6 @@ public final class SupremeDragonRewardMain {
     BlockPos eggPos = world.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, origin);
     BlockPos rewardPos = findRewardPos(world, eggPos);
     world.setBlockAndUpdate(rewardPos, MagnaBlocks.SUPREME_CRAFTABLE.defaultBlockState());
-  }
-
-  public static boolean takeCachedReward(
-      EnderDragon dragon
-  ) {
-    return CACHED_REWARDS.remove(dragon);
   }
 
   private static boolean canPlaceReward(
