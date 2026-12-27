@@ -121,7 +121,7 @@ public final class MagnaNetworks {
   }
 
   public static void registerUniverseCommandStarBoundBlockNetworking() {
-    RemoteAccessManager.REMOTE_ACCESS_TICKET = RemoteAccessManager.register();
+    RemoteAccessManager.register();
     PayloadTypeRegistry.serverboundPlay().register(
         UniverseCommandStarPayload.ID,
         UniverseCommandStarPayload.CODEC
@@ -151,23 +151,18 @@ public final class MagnaNetworks {
 
     BlockPos pos = payload.pos();
 
-    RemoteAccessManager.beginOpenRemote(player);
-    RemoteAccessManager.startRemoteAccess(player, targetWorld, pos);
-
-    targetWorld.getChunkSource().getChunk(pos.getX() >> 4, pos.getZ() >> 4, true);
-    BlockState state = targetWorld.getBlockState(pos);
-
-    if (state.isAir()) {
-      RemoteAccessManager.forceEndRemoteAccess(player);
-      player.sendOverlayMessage(
-          Component.translatable("msg.magnatour.universe_command_star.no_target")
-              .withStyle(ChatFormatting.YELLOW)
-      );
-      return;
-    }
-
+    AbstractContainerMenu previousMenu = player.containerMenu;
+    boolean success = false;
     try {
-      AbstractContainerMenu previousMenu = player.containerMenu;
+      RemoteAccessManager.startRemoteAccess(player, targetWorld, pos);
+      BlockState state = targetWorld.getBlockState(pos);
+      if (state.isAir()) {
+        player.sendOverlayMessage(
+            Component.translatable("msg.magnatour.universe_command_star.no_target")
+                .withStyle(ChatFormatting.YELLOW)
+        );
+        return;
+      }
       BlockHitResult hitResult = new BlockHitResult(
           Vec3.atCenterOf(pos),
           Direction.UP,
@@ -181,7 +176,6 @@ public final class MagnaNetworks {
         if (blockEntity instanceof MenuProvider factory) {
           player.openMenu(factory);
         } else {
-          RemoteAccessManager.forceEndRemoteAccess(player);
           player.sendOverlayMessage(
               Component.translatable("msg.magnatour.universe_command_star.unable_open")
                   .withStyle(ChatFormatting.YELLOW)
@@ -189,18 +183,14 @@ public final class MagnaNetworks {
           return;
         }
       }
-
-      if (player.containerMenu == previousMenu || player.containerMenu == player.inventoryMenu) {
-        RemoteAccessManager.forceEndRemoteAccess(player);
-      } else {
-        RemoteAccessManager.finishOpenRemote(player);
-      }
+      success = true;
     } catch (Exception e) {
-      RemoteAccessManager.forceEndRemoteAccess(player);
       player.sendOverlayMessage(
           Component.translatable("msg.magnatour.universe_command_star.error")
               .withStyle(ChatFormatting.YELLOW)
       );
+    } finally {
+      RemoteAccessManager.finishOpenRemote(player, previousMenu, success);
     }
   }
 

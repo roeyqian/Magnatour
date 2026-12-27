@@ -22,10 +22,12 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 // Magnatour
 import roeyqian.magnatour.entity.universe.UniverseAnnihilation;
+import roeyqian.magnatour.item.RemoteAccessManager;
 
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerMixin {
@@ -58,6 +60,14 @@ public abstract class ServerPlayerMixin {
       ((ServerPlayer) (Object) this).sendSystemMessage(Component.translatable("gui.magnatour.annihilator.locked"));
       cir.setReturnValue(null);
     }
+  }
+
+  // Also covers menus which override removed() without calling super.
+  @Inject(method = "doCloseContainer", at = @At("HEAD"))
+  private void magnatour$closeRemoteMenu(
+      CallbackInfo ci
+  ) {
+    RemoteAccessManager.endRemoteAccess((ServerPlayer) (Object) this);
   }
 
   // PlayerList respawn constructs a new player without calling either teleport method.

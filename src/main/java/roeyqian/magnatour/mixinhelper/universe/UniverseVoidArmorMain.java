@@ -7,6 +7,10 @@
  */
 package roeyqian.magnatour.mixinhelper.universe;
 
+// Fabric
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+
 // Minecraft
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -41,7 +45,9 @@ import roeyqian.magnatour.registry.stuff.MagnaItems;
 /** Universe Void armor abilities, including flight, movement, defense and inventory limits. */
 public final class UniverseVoidArmorMain {
 
-  private static final float DEFAULT_FLYING_SPEED = new Abilities().getFlyingSpeed();
+  private static final AttachmentType<VoidFlightState> FLIGHT = AttachmentRegistry.createPersistent(
+      Identifier.fromNamespaceAndPath(Magnatour.MOD_ID, "void_flight"), VoidFlightState.CODEC
+  );
 
   private UniverseVoidArmorMain() {}
 
@@ -104,20 +110,6 @@ public final class UniverseVoidArmorMain {
     }
   }
 
-  public static void handleDefaultFlight(
-      Player player,
-      float defaultSpeed
-  ) {
-    player.getAbilities().setFlyingSpeed(defaultSpeed);
-    player.onUpdateAbilities();
-
-    if (!player.isCreative() && !player.isSpectator()) {
-      player.getAbilities().mayfly = false;
-      player.getAbilities().flying = false;
-      player.onUpdateAbilities();
-    }
-  }
-
   public static void handleEntityIsInLava(
       Entity entity,
       CallbackInfoReturnable<Boolean> cir
@@ -156,11 +148,14 @@ public final class UniverseVoidArmorMain {
       return handleUniverseVoidFlight(player, flightTicks);
     }
 
-    if (player.getAbilities().getFlyingSpeed() != DEFAULT_FLYING_SPEED) {
-      handleDefaultFlight(player, DEFAULT_FLYING_SPEED);
+    if (!player.level().isClientSide() && player.hasAttached(FLIGHT)) {
+      VoidFlightState state = player.getAttachedOrThrow(FLIGHT);
+      player.removeAttached(FLIGHT);
+      state.restore(player.getAbilities(), player.isCreative() || player.isSpectator());
+      player.onUpdateAbilities();
     }
 
-    return flightTicks;
+    return 0;
   }
 
   public static void handleSetRemainingFireTicks(
@@ -292,11 +287,6 @@ public final class UniverseVoidArmorMain {
       Player player,
       int flightTicks
   ) {
-    if (!player.getAbilities().mayfly) {
-      player.getAbilities().mayfly = true;
-      player.onUpdateAbilities();
-    }
-
     float baseSpeed = player.isSprinting() ? 0.2F : 0.08F;
     float targetSpeed = baseSpeed;
     boolean allowSpeedUp = player.getItemBySlot(EquipmentSlot.LEGS).is(MagnaItems.UNIVERSE_VOID_LEGGINGS);
@@ -309,9 +299,14 @@ public final class UniverseVoidArmorMain {
       flightTicks = 0;
     }
 
-    if (player.getAbilities().getFlyingSpeed() != targetSpeed) {
-      player.getAbilities().setFlyingSpeed(targetSpeed);
-      player.onUpdateAbilities();
+    if (!player.level().isClientSide()) {
+      Abilities abilities = player.getAbilities();
+      boolean changed = !abilities.mayfly || abilities.getFlyingSpeed() != targetSpeed;
+      VoidFlightState old = player.getAttached(FLIGHT);
+      VoidFlightState next = VoidFlightState.apply(old, abilities,
+          player.isCreative() || player.isSpectator(), targetSpeed);
+      if (next != old) player.setAttached(FLIGHT, next);
+      if (changed) player.onUpdateAbilities();
     }
 
     if (player.getAbilities().flying) {
@@ -375,6 +370,10 @@ public final class UniverseVoidArmorMain {
       }
     }
     return false;
+  }
+
+  public static void registerFlight() {
+    // Initialize the persistent attachment before the first player is loaded.
   }
 
   private static boolean dropExcess(

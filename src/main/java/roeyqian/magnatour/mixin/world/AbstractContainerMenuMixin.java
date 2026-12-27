@@ -23,7 +23,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 // Magnatour
-import roeyqian.magnatour.mixinhelper.universe.UniverseRemoteAccessMain;
 import roeyqian.magnatour.mixinhelper.universe.UniverseVoidArmorMain;
 
 @Mixin(value = AbstractContainerMenu.class, priority = 3600000)
@@ -73,16 +72,6 @@ public class AbstractContainerMenuMixin {
       Player player
   ) {
     return UniverseVoidArmorMain.getStackLimit(player, stack);
-  }
-
-  /* Universe Command Star: Clear Remote Access State
-   */
-  @Inject(method = "removed", at = @At("TAIL"))
-  private void inRemoved(
-      Player player,
-      CallbackInfo ci
-  ) {
-    UniverseRemoteAccessMain.handleRemoved(player);
   }
 
 }

@@ -29,10 +29,4 @@ public final class UniverseRemoteAccessMain {
     }
   }
 
-  public static void handleRemoved(
-      Player player
-  ) {
-    RemoteAccessManager.endRemoteAccess(player);
-  }
-
 }

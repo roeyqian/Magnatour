@@ -33,6 +33,7 @@ public final class MagnaEvents {
 
   public static void init() {
     Magnatour.LOGGER.info("[Server] Initializing 'MagnaEvents'");
+    UniverseVoidArmorMain.registerFlight();
     ServerTickEvents.END_SERVER_TICK.register(server -> {
       for (var player : server.getPlayerList().getPlayers()) {
         UniverseVoidArmorMain.dropExcess(player);
