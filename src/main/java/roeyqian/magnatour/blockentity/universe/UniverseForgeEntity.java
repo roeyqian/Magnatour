@@ -9,7 +9,6 @@ package roeyqian.magnatour.blockentity.universe;
 
 // Minecraft
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.ContainerHelper;
@@ -40,6 +39,7 @@ import org.jspecify.annotations.NonNull;
 
 // Magnatour
 import roeyqian.magnatour.block.universe.UniverseForge;
+import roeyqian.magnatour.blockentity.SmeltingOutput;
 import roeyqian.magnatour.inventory.universe.UniverseForgeCraftingMenu;
 import roeyqian.magnatour.inventory.universe.UniverseForgeSmeltingMenu;
 import roeyqian.magnatour.level.supreme.SupremeSmeltingRecipe;
@@ -95,13 +95,8 @@ public class UniverseForgeEntity extends AbstractFurnaceBlockEntity {
 
       int maxCount = blockEntity.getMaxStackSize();
 
-      boolean thisAcceptable = canBurn(
-          recipe,
-          recipeInput,
-          blockEntity.items,
-          maxCount
-      );
-      if (accessor.getLitTimeRemaining() <= 0 && thisAcceptable) {
+      ItemStack result = recipe == null || !hasInput ? ItemStack.EMPTY : recipe.value().assemble(recipeInput);
+      if (accessor.getLitTimeRemaining() <= 0 && SmeltingOutput.canSmelt(blockEntity.items, result, maxCount)) {
         int fuelTime = blockEntity.getBurnDuration(world, fuelStack);
         accessor.setLitTimeRemaining(fuelTime);
         accessor.setLitTotalTime(fuelTime);
@@ -121,33 +116,17 @@ public class UniverseForgeEntity extends AbstractFurnaceBlockEntity {
       }
 
       if (accessor.getLitTimeRemaining() > 0) {
-        while (true) {
-          inputStack = blockEntity.items.getFirst();
+        while (recipe != null && SmeltingOutput.trySmelt(blockEntity.items, result, maxCount)) {
+          blockEntity.setRecipeUsed(recipe);
+          changed = true;
+          processedItems++;
+
           if (inputStack.isEmpty()) break;
 
           recipeInput = new SingleRecipeInput(inputStack);
           recipe = blockEntity.findRecipe(recipeInput, world);
 
-          thisAcceptable = canBurn(
-              recipe,
-              recipeInput,
-              blockEntity.items,
-              maxCount
-          );
-          if (recipe != null && thisAcceptable) {
-            if (burn(
-                recipe,
-                recipeInput,
-                blockEntity.items,
-                maxCount
-            )) {
-              blockEntity.setRecipeUsed(recipe);
-              changed = true;
-              processedItems++;
-            }
-          } else {
-            break;
-          }
+          result = recipe == null ? ItemStack.EMPTY : recipe.value().assemble(recipeInput);
         }
 
         accessor.setCookingTimeSpent(0);
@@ -254,59 +233,6 @@ public class UniverseForgeEntity extends AbstractFurnaceBlockEntity {
   ) {
     super.saveAdditional(output);
     ContainerHelper.saveAllItems(output.child("MagnaCraftMenu"), this.craftingInventory.items);
-  }
-
-  private static boolean canBurn(
-      RecipeHolder<? extends AbstractCookingRecipe> recipe,
-      SingleRecipeInput input,
-      NonNullList<ItemStack> inventory,
-      int maxCount
-  ) {
-    if (inventory.getFirst().isEmpty() || recipe == null) {
-      return false;
-    }
-
-    ItemStack result = recipe.value().assemble(input);
-    if (result.isEmpty()) {
-      return false;
-    }
-
-    ItemStack outputStack = inventory.get(2);
-    if (outputStack.isEmpty()) {
-      return true;
-    }
-    if (!ItemStack.isSameItemSameComponents(outputStack, result)) {
-      return false;
-    }
-    if (outputStack.getCount() < maxCount
-        && outputStack.getCount() < outputStack.getMaxStackSize()
-    ) return true;
-
-    return outputStack.getCount() < result.getMaxStackSize();
-  }
-
-  private static boolean burn(
-      RecipeHolder<? extends AbstractCookingRecipe> recipe,
-      SingleRecipeInput input,
-      NonNullList<ItemStack> inventory,
-      int maxCount
-  ) {
-    if (recipe == null || !canBurn(recipe, input, inventory, maxCount)) {
-      return false;
-    }
-
-    ItemStack inputStack = inventory.get(0);
-    ItemStack result = recipe.value().assemble(input);
-    ItemStack outputStack = inventory.get(2);
-
-    if (outputStack.isEmpty()) {
-      inventory.set(2, result.copy());
-    } else if (ItemStack.isSameItemSameComponents(outputStack, result)) {
-      outputStack.grow(1);
-    }
-
-    inputStack.shrink(1);
-    return true;
   }
 
   private RecipeHolder<? extends AbstractCookingRecipe> findRecipe(
