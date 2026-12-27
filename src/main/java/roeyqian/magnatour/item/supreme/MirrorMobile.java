@@ -154,7 +154,7 @@ public class MirrorMobile extends Item {
       String key
   ) {
     player.sendOverlayMessage(
-        Component.translatable("msg.magnatour.mirror_mobile.error" + key)
+        Component.translatable("msg.magnatour.mirror_mobile.error." + key)
     );
   }
 

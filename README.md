@@ -17,7 +17,7 @@
   <img alt="Fabric API 0.161.0" src="https://img.shields.io/badge/Fabric%20API-0.161.0-0078d0?style=flat-square"><br>
   <img alt="5 Languages" src="https://img.shields.io/badge/Lang-5%20Languages-2ea44f?style=flat-square">
   <img alt="License GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-cc1111?style=flat-square">
-  <img alt="Version 26.3-beta" src="https://img.shields.io/badge/Version-26.3--beta-6366f1?style=flat-square">
+  <img alt="Version 26.3-rc" src="https://img.shields.io/badge/Version-26.3--rc-6366f1?style=flat-square">
 </p>
 
 ## Features

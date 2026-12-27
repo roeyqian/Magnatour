@@ -298,6 +298,7 @@
   "block.magnatour.ore_block": "矿石方块",
   "block.magnatour.harvest_block": "丰收方块",
   "block.magnatour.chunk_tnt": "区块TNT",
+  "block.magnatour.primed_chunk_tnt_visual": "点燃的区块TNT",
   "block.magnatour.crop_of_all_things": "万物作物",
   "block.magnatour.supreme_pumpkin_head": "超凡南瓜头",
   "block.magnatour.supreme_block": "超凡方块",
